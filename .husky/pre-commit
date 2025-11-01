@@ -1,0 +1,61 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Stage 3.2: Pre-commit Hook with Performance Monitoring
+# Runs quality checks and performance validation before commit
+
+echo "🔍 Running pre-commit quality and performance checks..."
+
+# Check if this is a merge commit or commit message commit
+if [ -f ".gitmessage" ]; then
+  echo "📝 Merge or commit message commit detected, skipping checks..."
+  exit 0
+fi
+
+# Run linting
+echo "Running ESLint..."
+npx eslint src --ext .ts,.svelte --max-warnings 0
+if [ $? -ne 0 ]; then
+  echo "❌ ESLint check failed. Please fix the issues above."
+  exit 1
+fi
+
+# Check TypeScript types
+echo "Checking TypeScript types..."
+npx tsc --noEmit
+if [ $? -ne 0 ]; then
+  echo "❌ TypeScript type check failed. Please fix the type errors."
+  exit 1
+fi
+
+# Check Svelte components
+echo "Checking Svelte components..."
+npx svelte-check --tsconfig ./tsconfig.json
+if [ $? -ne 0 ]; then
+  echo "❌ Svelte check failed. Please fix the issues above."
+  exit 1
+fi
+
+# Run tests if test files were changed
+if git diff --cached --name-only | grep -E "\.(test|spec)\.(ts|js)$" > /dev/null; then
+  echo "🧪 Test files changed, running tests..."
+  npm test
+  if [ $? -ne 0 ]; then
+    echo "❌ Tests failed. Please fix failing tests."
+    exit 1
+  fi
+fi
+
+# Stage 3.3: Performance Budget Checks
+echo "⚡ Checking performance budgets..."
+if git diff --cached --name-only | grep -E "\.(ts|svelte|js|css)$" > /dev/null; then
+  echo "Performance-related files changed, running performance tests..."
+  npm run test:performance
+  if [ $? -ne 0 ]; then
+    echo "❌ Performance tests failed. Please fix performance issues."
+    exit 1
+  fi
+  echo "✅ Performance tests passed!"
+fi
+
+echo "✅ All quality and performance checks passed!"

@@ -1,0 +1,36 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Stage 3.2: Commit Message Hook
+# Validates commit messages follow Conventional Commits
+
+commit_regex='^(feat|fix|docs|style|refactor|perf|test|chore|ci|build|revert)(\(.+\))?: .{1,50}'
+
+error_msg="❌ Commit message format is invalid. Please use Conventional Commits format:
+
+<type>(<scope>): <subject>
+
+Types:
+- feat: A new feature
+- fix: A bug fix
+- docs: Documentation only changes
+- style: Changes that don't affect code meaning (formatting, etc.)
+- refactor: A code change that neither fixes a bug nor adds a feature
+- perf: A code change that improves performance
+- test: Adding missing tests or correcting existing tests
+- chore: Changes to build process or auxiliary tools
+- ci: Changes to CI configuration files and scripts
+- build: Changes that affect the build system or dependencies
+- revert: Reverts a previous commit
+
+Examples:
+✅ feat(engine): add collision detection system
+✅ fix(animation): resolve sprite rendering issue
+✅ docs(readme): update installation instructions
+
+See CONVENTIONAL_COMMITS.md for full specification."
+
+if ! grep -qE "$commit_regex" "$1"; then
+  echo "$error_msg"
+  exit 1
+fi

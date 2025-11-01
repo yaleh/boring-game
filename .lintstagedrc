@@ -1,0 +1,15 @@
+{
+  "*.{ts,svelte}": [
+    "eslint --fix --max-warnings 0",
+    "svelte-check --tsconfig ./tsconfig.json"
+  ],
+  "*.{ts,svelte,js,css,html,json,md}": [
+    "prettier --write"
+  ],
+  "package.json": [
+    "prettier --write"
+  ],
+  "*.ts": [
+    "tsc --noEmit"
+  ]
+}

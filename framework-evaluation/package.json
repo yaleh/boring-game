@@ -1,0 +1,9 @@
+{
+  "name": "framework-evaluation",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "benchmark": "node benchmark.js"
+  },
+  "description": "Framework evaluation and benchmarking for puzzle game project"
+}

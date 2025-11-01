@@ -1,0 +1,209 @@
+/**
+ * E2E Test: Complete Game Flow
+ * Tests critical user paths through the application
+ */
+
+import { test, expect } from '@playwright/test';
+
+test.describe('Game Flow', () => {
+	test.beforeEach(async ({ page }) => {
+		// Navigate to the game
+		await page.goto('/');
+	});
+
+	test('should start a new game', async ({ page }) => {
+		// Click new game button
+		await page.click('[data-testid="new-game-button"]');
+
+		// Verify grid is rendered
+		await expect(page.locator('[data-testid="game-grid"]')).toBeVisible();
+
+		// Verify initial score is 0
+		await expect(page.locator('[data-testid="score"]')).toContainText('0');
+	});
+
+	test('should make moves and update score', async ({ page }) => {
+		// Start game
+		await page.click('[data-testid="new-game-button"]');
+
+		// Make a move (click arrow key or swipe)
+		await page.keyboard.press('ArrowUp');
+
+		// Wait for animation
+		await page.waitForTimeout(500);
+
+		// Verify move count increased
+		const moveCount = await page.locator('[data-testid="move-count"]').textContent();
+		expect(moveCount).toContain('1');
+
+		// Make another move
+		await page.keyboard.press('ArrowRight');
+		await page.waitForTimeout(500);
+
+		// Verify move count increased again
+		const newMoveCount = await page.locator('[data-testid="move-count"]').textContent();
+		expect(newMoveCount).toContain('2');
+	});
+
+	test('should pause and resume game', async ({ page }) => {
+		// Start game
+		await page.click('[data-testid="new-game-button"]');
+
+		// Pause game
+		await page.click('[data-testid="pause-button"]');
+
+		// Verify pause overlay is shown
+		await expect(page.locator('[data-testid="pause-overlay"]')).toBeVisible();
+
+		// Resume game
+		await page.click('[data-testid="resume-button"]');
+
+		// Verify pause overlay is hidden
+		await expect(page.locator('[data-testid="pause-overlay"]')).toBeHidden();
+	});
+
+	test('should save and load game', async ({ page }) => {
+		// Start game
+		await page.click('[data-testid="new-game-button"]');
+
+		// Make some moves
+		await page.keyboard.press('ArrowUp');
+		await page.waitForTimeout(300);
+		await page.keyboard.press('ArrowLeft');
+		await page.waitForTimeout(300);
+
+		// Save game
+		await page.click('[data-testid="save-button"]');
+		await page.fill('[data-testid="save-input"]', 'Test Save');
+		await page.click('[data-testid="confirm-save"]');
+
+		// Verify save confirmation
+		await expect(page.locator('[data-testid="save-success"]')).toBeVisible();
+
+		// Reset game
+		await page.click('[data-testid="new-game-button"]');
+
+		// Load saved game
+		await page.click('[data-testid="load-button"]');
+		await page.click('[data-testid="saved-game-item"]');
+
+		// Verify game state is restored
+		await expect(page.locator('[data-testid="game-grid"]')).toBeVisible();
+	});
+
+	test('should display game over on win', async ({ page }) => {
+		// Start a pre-configured win scenario
+		await page.goto('/?testScenario=win');
+		await page.waitForLoadState('networkidle');
+
+		// Make winning move
+		await page.keyboard.press('ArrowUp');
+
+		// Wait for game over animation
+		await page.waitForTimeout(1000);
+
+		// Verify game over overlay
+		await expect(page.locator('[data-testid="game-over-overlay"]')).toBeVisible();
+		await expect(page.locator('[data-testid="win-message"]')).toBeVisible();
+	});
+
+	test('should display game over on loss', async ({ page }) => {
+		// Start a pre-configured loss scenario
+		await page.goto('/?testScenario=loss');
+		await page.waitForLoadState('networkidle');
+
+		// Make a move that leads to loss
+		await page.keyboard.press('ArrowDown');
+
+		// Wait for game over
+		await page.waitForTimeout(1000);
+
+		// Verify game over overlay
+		await expect(page.locator('[data-testid="game-over-overlay"]')).toBeVisible();
+		await expect(page.locator('[data-testid="loss-message"]')).toBeVisible();
+	});
+
+	test('should handle undo action', async ({ page }) => {
+		// Start game
+		await page.click('[data-testid="new-game-button"]');
+
+		// Get initial state
+		const initialGrid = await page.locator('[data-testid="game-grid"]').innerHTML();
+
+		// Make a move
+		await page.keyboard.press('ArrowUp');
+		await page.waitForTimeout(500);
+
+		// Click undo
+		await page.click('[data-testid="undo-button"]');
+		await page.waitForTimeout(500);
+
+		// Verify grid returned to initial state
+		const gridAfterUndo = await page.locator('[data-testid="game-grid"]').innerHTML();
+		expect(gridAfterUndo).toBe(initialGrid);
+	});
+
+	test('should display high scores', async ({ page }) => {
+		// Click high scores
+		await page.click('[data-testid="high-scores-button"]');
+
+		// Verify high scores modal
+		await expect(page.locator('[data-testid="high-scores-modal"]')).toBeVisible();
+
+		// Verify scores are displayed
+		await expect(page.locator('[data-testid="scores-list"]')).toBeVisible();
+
+		// Close modal
+		await page.click('[data-testid="close-modal"]');
+
+		// Verify modal is closed
+		await expect(page.locator('[data-testid="high-scores-modal"]')).toBeHidden();
+	});
+
+	test('should be responsive on mobile', async ({ page }) => {
+		// Set mobile viewport
+		await page.setViewportSize({ width: 375, height: 667 });
+
+		// Start game
+		await page.click('[data-testid="new-game-button"]');
+
+		// Verify game grid is visible and properly sized
+		const grid = page.locator('[data-testid="game-grid"]');
+		await expect(grid).toBeVisible();
+
+		const box = await grid.boundingBox();
+		expect(box?.width).toBeLessThan(375); // Should fit on mobile screen
+	});
+
+	test('should support keyboard navigation', async ({ page }) => {
+		// Start game
+		await page.click('[data-testid="new-game-button"]');
+
+		// Focus on game grid
+		await page.click('[data-testid="game-grid"]');
+
+		// Use keyboard to make moves
+		await page.keyboard.press('ArrowUp');
+		await page.keyboard.press('ArrowRight');
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('ArrowLeft');
+
+		// Verify moves were registered
+		await expect(page.locator('[data-testid="move-count"]')).toContainText('4');
+	});
+
+	test('should maintain game state across page reloads', async ({ page }) => {
+		// Start game and make moves
+		await page.click('[data-testid="new-game-button"]');
+		await page.keyboard.press('ArrowUp');
+		await page.waitForTimeout(300);
+		await page.keyboard.press('ArrowRight');
+		await page.waitForTimeout(300);
+
+		// Reload page
+		await page.reload();
+
+		// Verify game state is restored
+		await expect(page.locator('[data-testid="move-count"]')).toContainText('2');
+	});
+});
