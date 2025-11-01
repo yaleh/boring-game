@@ -115,12 +115,8 @@ export class KeyboardHandler implements InputHandler {
     // Create event data
     const eventData = this.createKeyboardEventData('keydown', event);
 
-    // Get input manager reference and dispatch
-    // This would typically be injected or accessed through a manager
-    const inputManager = this.getInputManager();
-    if (inputManager) {
-      inputManager.dispatchKeyboardEvent(eventData);
-    }
+    // Emit event
+    this.eventEmitter.emit('input:keyboard:down', eventData);
 
     // Update repeat count
     const keyState = this.keyStates.get(event.code) || {
@@ -129,10 +125,13 @@ export class KeyboardHandler implements InputHandler {
       repeatCount: 0
     };
 
-    if (keyState.pressed && event.repeat) {
+    if (event.repeat) {
+      // This is a repeat event
+      keyState.pressed = true;
       keyState.repeatCount++;
       this.eventEmitter.emit('input:keyboard:repeat', eventData);
     } else if (!keyState.pressed) {
+      // First press
       keyState.pressed = true;
       keyState.repeatCount = 0;
     }
@@ -154,11 +153,8 @@ export class KeyboardHandler implements InputHandler {
     // Create event data
     const eventData = this.createKeyboardEventData('keyup', event);
 
-    // Get input manager reference and dispatch
-    const inputManager = this.getInputManager();
-    if (inputManager) {
-      inputManager.dispatchKeyboardEvent(eventData);
-    }
+    // Emit event
+    this.eventEmitter.emit('input:keyboard:up', eventData);
 
     // Update state
     const keyState = this.keyStates.get(event.code) || {

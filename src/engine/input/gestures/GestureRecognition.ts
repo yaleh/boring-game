@@ -159,19 +159,16 @@ export class GestureRecognition implements InputHandler {
 
     const touchCount = touches.size;
 
-    // Check if all touches ended
-    if (touchCount === 0) {
-      // Complete tap gesture
-      this.completeTapGesture();
+    // Don't immediately complete tap - let update handle it to allow long-press detection
+    // Complete swipe gesture
+    this.completeSwipeGesture();
 
-      // Complete swipe gesture
-      this.completeSwipeGesture();
+    // Complete pan gesture
+    this.completePanGesture();
 
-      // Complete pinch gesture
+    // For pinch, only complete if less than 2 touches remain
+    if (touchCount < 2) {
       this.completePinchGesture();
-
-      // Complete pan gesture
-      this.completePanGesture();
     }
   }
 
@@ -503,7 +500,13 @@ export class GestureRecognition implements InputHandler {
     }
 
     gesture.active = false;
-    this.emitGestureEnd(gesture, this.calculatePanConfidence(gesture, 0));
+
+    // Calculate distance
+    if (gesture.endPosition && gesture.startPosition) {
+      gesture.distance = this.getDistance(gesture.startPosition, gesture.endPosition);
+    }
+
+    this.emitGestureEnd(gesture, this.calculatePanConfidence(gesture, gesture.distance || 0));
   }
 
   private calculatePanConfidence(gesture: Gesture, distance: number): number {
@@ -524,6 +527,9 @@ export class GestureRecognition implements InputHandler {
           gesture.type = 'long-press';
           gesture.active = true;
           this.emitGestureStart(gesture, 1.0);
+        } else if (duration >= 200) {
+          // Complete tap if it's been at least 200ms and didn't become long-press
+          this.completeTapGesture();
         }
       }
     });

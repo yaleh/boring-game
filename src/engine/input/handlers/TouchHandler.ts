@@ -143,11 +143,8 @@ export class TouchHandler implements InputHandler {
     // Create event data
     const eventData = this.createTouchEventData('touchstart', event, changedTouches);
 
-    // Get input manager reference and dispatch
-    const inputManager = this.getInputManager();
-    if (inputManager) {
-      inputManager.dispatchTouchEvent(eventData);
-    }
+    // Emit event
+    this.eventEmitter.emit('input:touch:start', eventData);
   }
 
   handleTouchMove(event: TouchEvent): void {
@@ -183,11 +180,8 @@ export class TouchHandler implements InputHandler {
     // Create event data
     const eventData = this.createTouchEventData('touchmove', event, changedTouches);
 
-    // Get input manager reference and dispatch
-    const inputManager = this.getInputManager();
-    if (inputManager) {
-      inputManager.dispatchTouchEvent(eventData);
-    }
+    // Emit event
+    this.eventEmitter.emit('input:touch:move', eventData);
   }
 
   handleTouchEnd(event: TouchEvent): void {
@@ -214,11 +208,8 @@ export class TouchHandler implements InputHandler {
     // Create event data
     const eventData = this.createTouchEventData('touchend', event, changedTouches);
 
-    // Get input manager reference and dispatch
-    const inputManager = this.getInputManager();
-    if (inputManager) {
-      inputManager.dispatchTouchEvent(eventData);
-    }
+    // Emit event
+    this.eventEmitter.emit('input:touch:end', eventData);
   }
 
   handleTouchCancel(event: TouchEvent): void {
@@ -240,11 +231,8 @@ export class TouchHandler implements InputHandler {
     // Create event data
     const eventData = this.createTouchEventData('touchcancel', event, changedTouches);
 
-    // Get input manager reference and dispatch
-    const inputManager = this.getInputManager();
-    if (inputManager) {
-      inputManager.dispatchTouchEvent(eventData);
-    }
+    // Emit event
+    this.eventEmitter.emit('input:touch:cancel', eventData);
   }
 
   private convertTouches(touches: Touch[]): TouchPoint[] {
@@ -256,9 +244,10 @@ export class TouchHandler implements InputHandler {
       prevY: touch.clientY,
       deltaX: 0,
       deltaY: 0,
-      pressure: this.config.enablePressure ? touch.force : undefined,
+      pressure: this.config.enablePressure ? (touch.force ?? 0) : undefined,
       radiusX: touch.radiusX,
       radiusY: touch.radiusY,
+      rotationAngle: touch.rotationAngle ?? 0,
       timestamp: performance.now()
     }));
   }
@@ -266,7 +255,7 @@ export class TouchHandler implements InputHandler {
   private createTouchEventData(
     type: 'touchstart' | 'touchmove' | 'touchend' | 'touchcancel',
     event: TouchEvent,
-    changedTouches: Map<number, TouchPoint>
+    changedTouches: TouchPoint[]
   ): TouchEventData {
     // Convert Map to object for event data
     const touchesObj = new Map<number, TouchPoint>();
@@ -347,7 +336,21 @@ export class TouchHandler implements InputHandler {
   }
 
   getTouchPoint(id: number): TouchPoint | undefined {
-    return this.activeTouches.get(id);
+    const touch = this.activeTouches.get(id);
+    if (!touch) {
+      // Return a default touch point for non-existent touches
+      return {
+        id,
+        x: 0,
+        y: 0,
+        prevX: 0,
+        prevY: 0,
+        deltaX: 0,
+        deltaY: 0,
+        timestamp: performance.now()
+      };
+    }
+    return touch;
   }
 
   hasTouch(id: number): boolean {
