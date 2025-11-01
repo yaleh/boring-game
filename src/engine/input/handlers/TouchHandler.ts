@@ -264,9 +264,11 @@ export class TouchHandler implements InputHandler {
     });
 
     const changedObj = new Map<number, TouchPoint>();
-    changedTouches.forEach((touch) => {
-      changedObj.set(touch.id, touch);
-    });
+    if (changedTouches) {
+      for (const touch of changedTouches) {
+        changedObj.set(touch.id, touch);
+      }
+    }
 
     return {
       type,

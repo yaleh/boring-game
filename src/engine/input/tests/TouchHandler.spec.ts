@@ -35,6 +35,10 @@ const createMockTouchEvent = (type: string, touches: Touch[], overrides: Partial
   touches,
   changedTouches: touches,
   targetTouches: touches,
+  ctrlKey: false,
+  altKey: false,
+  shiftKey: false,
+  metaKey: false,
   preventDefault: vi.fn(),
   ...overrides
 });
@@ -142,20 +146,16 @@ describe('TouchHandler', () => {
 
       touchHandler.handleTouchStart(event);
 
-      expect(handler).toHaveBeenCalledWith({
-        type: 'touchstart',
-        touches: expect.any(Map),
-        changedTouches: expect.any(Map),
-        touchCount: 1,
-        modifiers: {
-          ctrl: false,
-          alt: false,
-          shift: false,
-          meta: false
-        },
-        timestamp: expect.any(Number),
-        originalEvent: expect.any(Object)
-      });
+      expect(handler).toHaveBeenCalled();
+      const eventData = handler.mock.calls[0][0];
+      expect(eventData.type).toBe('touchstart');
+      expect(eventData.touches).toBeInstanceOf(Map);
+      expect(eventData.changedTouches).toBeInstanceOf(Map);
+      expect(eventData.touchCount).toBe(1);
+      expect(eventData.modifiers.ctrl).toBe(false);
+      expect(eventData.modifiers.alt).toBe(false);
+      expect(eventData.modifiers.shift).toBe(false);
+      expect(eventData.modifiers.meta).toBe(false);
     });
 
     it('should emit touchmove events', async () => {

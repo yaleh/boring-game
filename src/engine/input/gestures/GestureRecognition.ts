@@ -527,9 +527,8 @@ export class GestureRecognition implements InputHandler {
           gesture.type = 'long-press';
           gesture.active = true;
           this.emitGestureStart(gesture, 1.0);
-        } else if (duration >= 200) {
-          // Complete tap if it's been at least 200ms and didn't become long-press
-          this.completeTapGesture();
+          // Remove from active gestures since it's now a long-press
+          this.activeGestures.delete(id);
         }
       }
     });

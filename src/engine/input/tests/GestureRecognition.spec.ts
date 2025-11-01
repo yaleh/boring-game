@@ -190,6 +190,9 @@ describe('GestureRecognition', () => {
     it('should detect swipe gesture', async () => {
       await gestureRecognition.initialize({});
 
+      const handler = vi.fn();
+      eventEmitter.on('input:gesture:start', handler);
+
       const touch1 = createMockTouchPoint(1, 100, 100);
 
       gestureRecognition.onTouchStart(new Map([[1, touch1]]));
@@ -199,9 +202,6 @@ describe('GestureRecognition', () => {
       gestureRecognition.onTouchMove(new Map([
         [1, createMockTouchPoint(1, 250, 100)]
       ]));
-
-      const handler = vi.fn();
-      eventEmitter.on('input:gesture:start', handler);
 
       expect(handler).toHaveBeenCalled();
     });
@@ -364,6 +364,9 @@ describe('GestureRecognition', () => {
     it('should cancel long press on touch move', async () => {
       await gestureRecognition.initialize({});
 
+      const cancelHandler = vi.fn();
+      eventEmitter.on('input:gesture:cancelled', cancelHandler);
+
       const touch1 = createMockTouchPoint(1, 100, 100);
       gestureRecognition.onTouchStart(new Map([[1, touch1]]));
 
@@ -376,9 +379,6 @@ describe('GestureRecognition', () => {
       // Advance past long press delay
       mockTime += 400;
 
-      const cancelHandler = vi.fn();
-      eventEmitter.on('input:gesture:cancelled', cancelHandler);
-
       gestureRecognition.update(16.67);
 
       // Long press should be cancelled
@@ -387,6 +387,9 @@ describe('GestureRecognition', () => {
 
     it('should cancel long press on touch end', async () => {
       await gestureRecognition.initialize({});
+
+      const cancelHandler = vi.fn();
+      eventEmitter.on('input:gesture:cancelled', cancelHandler);
 
       const touch1 = createMockTouchPoint(1, 100, 100);
       gestureRecognition.onTouchStart(new Map([[1, touch1]]));
@@ -397,9 +400,6 @@ describe('GestureRecognition', () => {
 
       // Advance past long press delay
       mockTime += 400;
-
-      const cancelHandler = vi.fn();
-      eventEmitter.on('input:gesture:cancelled', cancelHandler);
 
       gestureRecognition.update(16.67);
 
@@ -428,14 +428,14 @@ describe('GestureRecognition', () => {
     it('should detect tap gesture', async () => {
       await gestureRecognition.initialize({});
 
+      const handler = vi.fn();
+      eventEmitter.on('input:gesture:start', handler);
+
       const touch1 = createMockTouchPoint(1, 100, 100);
       gestureRecognition.onTouchStart(new Map([[1, touch1]]));
 
       mockTime += 50;
       gestureRecognition.onTouchEnd(new Map([[1, createMockTouchPoint(1, 100, 100)]]));
-
-      const handler = vi.fn();
-      eventEmitter.on('input:gesture:start', handler);
 
       gestureRecognition.update(16.67);
 
