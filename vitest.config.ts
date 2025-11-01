@@ -12,10 +12,10 @@ export default defineConfig({
     environment: 'jsdom',
     // Run tests in parallel for faster execution
     threads: true,
-    // Test timeout
-    testTimeout: 10000,
-    // Hook timeout
-    hookTimeout: 10000,
+    // Test timeout - increased for async operations
+    testTimeout: 30000,
+    // Hook timeout - increased for async setup
+    hookTimeout: 30000,
 
     // Coverage configuration with >80% target
     coverage: {

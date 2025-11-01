@@ -9,11 +9,25 @@
  * - GPU acceleration for transforms and opacity
  * - Accessibility support (prefers-reduced-motion)
  * - Performance monitoring and metrics
+ * - Particle system with pooling for visual effects
+ * - Transition manager for scene transitions
+ * - Micro-interactions library
  */
 
 export { AnimationEngine } from './core/AnimationEngine';
 export * from './core/AnimationTypes';
 export * from './utils/Easing';
+
+// Particle System exports
+export { ParticleSystem } from './effects/ParticleSystem';
+export * from './effects/ParticleSystemTypes';
+
+// Transition Manager exports
+export { TransitionManager } from './effects/TransitionManager';
+export * from './effects/TransitionManagerTypes';
+
+// Visual Effects Manager exports
+export { VisualEffectsManager } from './effects/VisualEffectsManager';
 
 // Re-export commonly used easing functions
 export {

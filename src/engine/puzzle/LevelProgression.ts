@@ -237,6 +237,207 @@ export class LevelProgression {
         allowedTileTypes: ['red', 'blue', 'green', 'yellow', 'purple', 'orange'],
         difficulty: 'expert',
         blockedCells: this.generateBlockedCells(15, 15, 30)
+      },
+      {
+        id: 12,
+        name: 'Speed Demon',
+        dimensions: { rows: 12, cols: 12 },
+        objectives: [
+          {
+            type: 'score',
+            target: 25000,
+            current: 0,
+            description: 'Score 25,000 points'
+          }
+        ],
+        maxMoves: 25,
+        timeLimit: 180,
+        allowedTileTypes: ['red', 'blue', 'green', 'yellow', 'purple', 'orange'],
+        difficulty: 'expert',
+        blockedCells: this.generateBlockedCells(12, 12, 15),
+        specialTileSpawnRate: 0.2
+      },
+      {
+        id: 13,
+        name: 'Color Chaos',
+        dimensions: { rows: 13, cols: 13 },
+        objectives: [
+          {
+            type: 'score',
+            target: 28000,
+            current: 0,
+            description: 'Score 28,000 points'
+          },
+          {
+            type: 'clear_tiles',
+            target: 50,
+            current: 0,
+            description: 'Clear 50 tiles',
+            tileType: 'purple'
+          }
+        ],
+        maxMoves: 35,
+        allowedTileTypes: ['red', 'blue', 'green', 'yellow', 'purple', 'orange'],
+        difficulty: 'expert',
+        specialTileSpawnRate: 0.15
+      },
+      {
+        id: 14,
+        name: 'The Labyrinth',
+        dimensions: { rows: 14, cols: 14 },
+        objectives: [
+          {
+            type: 'score',
+            target: 32000,
+            current: 0,
+            description: 'Score 32,000 points'
+          }
+        ],
+        maxMoves: 45,
+        timeLimit: 240,
+        allowedTileTypes: ['red', 'blue', 'green', 'yellow', 'purple', 'orange'],
+        difficulty: 'expert',
+        blockedCells: this.generateBlockedCells(14, 14, 35)
+      },
+      {
+        id: 15,
+        name: 'Endurance Test',
+        dimensions: { rows: 15, cols: 15 },
+        objectives: [
+          {
+            type: 'score',
+            target: 35000,
+            current: 0,
+            description: 'Score 35,000 points'
+          },
+          {
+            type: 'clear_tiles',
+            target: 60,
+            current: 0,
+            description: 'Clear 60 tiles',
+            tileType: 'orange'
+          }
+        ],
+        maxMoves: 50,
+        timeLimit: 300,
+        allowedTileTypes: ['red', 'blue', 'green', 'yellow', 'purple', 'orange'],
+        difficulty: 'expert',
+        blockedCells: this.generateBlockedCells(15, 15, 40),
+        specialTileSpawnRate: 0.2
+      },
+      {
+        id: 16,
+        name: 'Precision Strike',
+        dimensions: { rows: 12, cols: 12 },
+        objectives: [
+          {
+            type: 'score',
+            target: 30000,
+            current: 0,
+            description: 'Score 30,000 points'
+          }
+        ],
+        maxMoves: 20,
+        timeLimit: 150,
+        allowedTileTypes: ['red', 'blue', 'green', 'yellow', 'purple', 'orange'],
+        difficulty: 'expert',
+        blockedCells: this.generateBlockedCells(12, 12, 20),
+        specialTileSpawnRate: 0.25
+      },
+      {
+        id: 17,
+        name: 'Chain Reaction',
+        dimensions: { rows: 13, cols: 13 },
+        objectives: [
+          {
+            type: 'score',
+            target: 38000,
+            current: 0,
+            description: 'Score 38,000 points'
+          },
+          {
+            type: 'clear_tiles',
+            target: 45,
+            current: 0,
+            description: 'Clear 45 tiles',
+            tileType: 'yellow'
+          }
+        ],
+        maxMoves: 30,
+        allowedTileTypes: ['red', 'blue', 'green', 'yellow', 'purple', 'orange'],
+        difficulty: 'expert',
+        specialTileSpawnRate: 0.3
+      },
+      {
+        id: 18,
+        name: 'Maze Runner',
+        dimensions: { rows: 14, cols: 14 },
+        objectives: [
+          {
+            type: 'score',
+            target: 40000,
+            current: 0,
+            description: 'Score 40,000 points'
+          }
+        ],
+        maxMoves: 35,
+        timeLimit: 210,
+        allowedTileTypes: ['red', 'blue', 'green', 'yellow', 'purple', 'orange'],
+        difficulty: 'expert',
+        blockedCells: this.generateBlockedCells(14, 14, 45),
+        specialTileSpawnRate: 0.2
+      },
+      {
+        id: 19,
+        name: 'The Ultimate Challenge',
+        dimensions: { rows: 15, cols: 15 },
+        objectives: [
+          {
+            type: 'score',
+            target: 45000,
+            current: 0,
+            description: 'Score 45,000 points'
+          },
+          {
+            type: 'clear_tiles',
+            target: 70,
+            current: 0,
+            description: 'Clear 70 tiles',
+            tileType: 'blue'
+          }
+        ],
+        maxMoves: 40,
+        timeLimit: 270,
+        allowedTileTypes: ['red', 'blue', 'green', 'yellow', 'purple', 'orange'],
+        difficulty: 'expert',
+        blockedCells: this.generateBlockedCells(15, 15, 50),
+        specialTileSpawnRate: 0.3
+      },
+      {
+        id: 20,
+        name: 'Legendary',
+        dimensions: { rows: 16, cols: 16 },
+        objectives: [
+          {
+            type: 'score',
+            target: 50000,
+            current: 0,
+            description: 'Score 50,000 points'
+          },
+          {
+            type: 'clear_tiles',
+            target: 80,
+            current: 0,
+            description: 'Clear 80 tiles',
+            tileType: 'green'
+          }
+        ],
+        maxMoves: 45,
+        timeLimit: 300,
+        allowedTileTypes: ['red', 'blue', 'green', 'yellow', 'purple', 'orange'],
+        difficulty: 'expert',
+        blockedCells: this.generateBlockedCells(16, 16, 60),
+        specialTileSpawnRate: 0.35
       }
     ];
 
@@ -543,6 +744,11 @@ export class LevelProgression {
   resetLevel(levelId: number): void {
     this.playerProgress.delete(levelId);
     this.unlockedLevels.delete(levelId);
+
+    // Also lock all subsequent levels
+    for (let i = levelId + 1; i <= 20; i++) {
+      this.unlockedLevels.delete(i);
+    }
 
     // Re-unlock first level if all are locked
     if (this.unlockedLevels.size === 0) {

@@ -11,15 +11,9 @@ describe('LocalStorageStrategy', () => {
 
   beforeEach(() => {
     strategy = new LocalStorageStrategy();
-    // Mock localStorage
-    global.localStorage = {
-      getItem: vi.fn(),
-      setItem: vi.fn(),
-      removeItem: vi.fn(),
-      clear: vi.fn(),
-      length: 0,
-      key: vi.fn()
-    } as any;
+    // localStorage is already mocked in src/test/setup.ts
+    // Just clear the mock calls
+    vi.clearAllMocks();
   });
 
   describe('save', () => {
@@ -39,7 +33,7 @@ describe('LocalStorageStrategy', () => {
       const result = await strategy.save('test-game', gameData, 2);
 
       expect(result).toBe(true);
-      expect(localStorage.setItem).toHaveBeenCalledWith(
+      expect(vi.mocked(window.vi.mocked(window.localStorage).setItem)).toHaveBeenCalledWith(
         'boring-game:test-game',
         expect.any(String)
       );
@@ -60,13 +54,13 @@ describe('LocalStorageStrategy', () => {
 
       await strategy.save('test-game', gameData, 2);
 
-      const savedData = JSON.parse((localStorage.setItem as vi.MockedFunction<any>).mock.calls[0][1]);
+      const savedData = JSON.parse((vi.mocked(window.localStorage).setItem as vi.MockedFunction<any>).mock.calls[0][1]);
       expect(savedData._schemaVersion).toBe(2);
     });
 
     it('should handle quota exceeded error', async () => {
       const error = new Error('QuotaExceededError');
-      (localStorage.setItem as vi.MockedFunction<any>).mockImplementationOnce(() => {
+      (vi.mocked(window.localStorage).setItem as vi.MockedFunction<any>).mockImplementationOnce(() => {
         throw error;
       });
 
@@ -119,18 +113,18 @@ describe('LocalStorageStrategy', () => {
         _schemaVersion: 2
       };
 
-      (localStorage.getItem as vi.MockedFunction<any>).mockReturnValueOnce(
+      (vi.mocked(window.localStorage).getItem as vi.MockedFunction<any>).mockReturnValueOnce(
         JSON.stringify(gameData)
       );
 
       const result = await strategy.load('test-game');
 
       expect(result).toEqual(gameData);
-      expect(localStorage.getItem).toHaveBeenCalledWith('boring-game:test-game');
+      expect(vi.mocked(window.localStorage).getItem).toHaveBeenCalledWith('boring-game:test-game');
     });
 
     it('should return null when game not found', async () => {
-      (localStorage.getItem as vi.MockedFunction<any>).mockReturnValueOnce(null);
+      (vi.mocked(window.localStorage).getItem as vi.MockedFunction<any>).mockReturnValueOnce(null);
 
       const result = await strategy.load('nonexistent');
 
@@ -138,7 +132,7 @@ describe('LocalStorageStrategy', () => {
     });
 
     it('should handle corrupted JSON', async () => {
-      (localStorage.getItem as vi.MockedFunction<any>).mockReturnValueOnce('{ invalid json }');
+      (vi.mocked(window.localStorage).getItem as vi.MockedFunction<any>).mockReturnValueOnce('{ invalid json }');
 
       const result = await strategy.load('corrupted-game');
 
@@ -147,7 +141,7 @@ describe('LocalStorageStrategy', () => {
 
     it('should handle missing data fields', async () => {
       const incompleteData = { state: { grid: [] } };
-      (localStorage.getItem as vi.MockedFunction<any>).mockReturnValueOnce(
+      (vi.mocked(window.localStorage).getItem as vi.MockedFunction<any>).mockReturnValueOnce(
         JSON.stringify(incompleteData)
       );
 
@@ -162,11 +156,11 @@ describe('LocalStorageStrategy', () => {
       const result = await strategy.delete('test-game');
 
       expect(result).toBe(true);
-      expect(localStorage.removeItem).toHaveBeenCalledWith('boring-game:test-game');
+      expect(vi.mocked(window.localStorage).removeItem).toHaveBeenCalledWith('boring-game:test-game');
     });
 
     it('should handle delete errors gracefully', async () => {
-      (localStorage.removeItem as vi.MockedFunction<any>).mockImplementationOnce(() => {
+      (vi.mocked(window.localStorage).removeItem as vi.MockedFunction<any>).mockImplementationOnce(() => {
         throw new Error('Delete failed');
       });
 
@@ -181,16 +175,16 @@ describe('LocalStorageStrategy', () => {
       // Mock multiple game keys
       const mockKeys = ['boring-game:game1', 'boring-game:game2', 'other:data'];
       (localStorage as any).length = mockKeys.length;
-      (localStorage.key as vi.MockedFunction<any>).mockImplementation((index: number) => mockKeys[index]);
+      (vi.mocked(window.localStorage).key as vi.MockedFunction<any>).mockImplementation((index: number) => mockKeys[index]);
 
       const result = await strategy.clear();
 
       expect(result).toBe(true);
-      expect(localStorage.removeItem).toHaveBeenCalledTimes(2); // Only game keys
+      expect(vi.mocked(window.localStorage).removeItem).toHaveBeenCalledTimes(2); // Only game keys
     });
 
     it('should handle clear errors gracefully', async () => {
-      (localStorage.clear as vi.MockedFunction<any>).mockImplementationOnce(() => {
+      (vi.mocked(window.localStorage).clear as vi.MockedFunction<any>).mockImplementationOnce(() => {
         throw new Error('Clear failed');
       });
 
@@ -247,7 +241,7 @@ describe('LocalStorageStrategy', () => {
         _schemaVersion: 2
       };
 
-      (localStorage.getItem as vi.MockedFunction<any>).mockReturnValueOnce(
+      (vi.mocked(window.localStorage).getItem as vi.MockedFunction<any>).mockReturnValueOnce(
         JSON.stringify(gameData)
       );
 
@@ -264,7 +258,7 @@ describe('LocalStorageStrategy', () => {
     });
 
     it('should return null for nonexistent game', async () => {
-      (localStorage.getItem as vi.MockedFunction<any>).mockReturnValueOnce(null);
+      (vi.mocked(window.localStorage).getItem as vi.MockedFunction<any>).mockReturnValueOnce(null);
 
       const exported = await strategy.exportData('nonexistent');
 
@@ -295,7 +289,7 @@ describe('LocalStorageStrategy', () => {
       const result = await strategy.importData('imported-game', exportData);
 
       expect(result).toBe(true);
-      expect(localStorage.setItem).toHaveBeenCalledWith(
+      expect(vi.mocked(window.localStorage).setItem).toHaveBeenCalledWith(
         'boring-game:imported-game',
         expect.any(String)
       );
@@ -321,7 +315,7 @@ describe('LocalStorageStrategy', () => {
 
       await strategy.importData('imported-game', exportData);
 
-      const savedData = JSON.parse((localStorage.setItem as vi.MockedFunction<any>).mock.calls[0][1]);
+      const savedData = JSON.parse((vi.mocked(window.localStorage).setItem as vi.MockedFunction<any>).mock.calls[0][1]);
       expect(savedData._schemaVersion).toBe(1); // Preserve original version
     });
   });

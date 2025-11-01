@@ -28,6 +28,7 @@ export class PuzzleGame {
   private scoringSystem: ScoringSystem;
   private levelProgression: LevelProgression;
   private gameState: PuzzleGameState;
+  private eventListeners: Map<string, Function[]> = new Map();
 
   constructor() {
     // Initialize game rules
@@ -163,6 +164,9 @@ export class PuzzleGame {
     this.gameState.grid = this.board.getGrid();
     this.gameState.score = 0;
 
+    // Dispatch game initialized event
+    this.dispatch('game:state', this.getState());
+
     console.log('🎮 Game initialized successfully!');
   }
 
@@ -227,6 +231,20 @@ export class PuzzleGame {
     console.log(`🎯 Score earned: ${scoreBreakdown.totalPoints}`);
     console.log(`🔥 Combo level: ${this.scoringSystem.getCurrentCombo()}`);
 
+    // Dispatch game state update event
+    this.dispatch('game:state', this.getState());
+
+    // Dispatch match event
+    if (result.matches.length > 0) {
+      this.dispatch('tile:match', result.matches);
+    }
+
+    // Dispatch score update event
+    this.dispatch('score:update', {
+      score: this.gameState.score,
+      combo: this.gameState.comboChain
+    });
+
     // Update level progress
     this.levelProgression.updateScore(this.gameState.level.config.id, this.gameState.score);
     this.levelProgression.updateMoves(this.gameState.level.config.id, 20 - this.gameState.movesRemaining);
@@ -242,6 +260,16 @@ export class PuzzleGame {
       this.scoringSystem.applyLevelCompletionBonus(bonus);
       this.levelProgression.completeLevel(this.gameState.level.config.id, this.scoringSystem.getScore());
 
+      // Dispatch win event
+      this.dispatch('game:over', {
+        won: true,
+        stats: {
+          score: this.scoringSystem.getScore(),
+          moves: 20 - this.gameState.movesRemaining,
+          time: 0 // TODO: implement timer
+        }
+      });
+
       console.log(`🎉 Level completed! Bonus: ${bonus}`);
       console.log(`⭐ Final score: ${this.scoringSystem.getScore()}`);
     }
@@ -249,6 +277,17 @@ export class PuzzleGame {
     // Check for game over
     if (this.levelProgression.isLevelFailed(this.gameState.level.config.id)) {
       this.gameState.gameStatus = 'lost';
+
+      // Dispatch lose event
+      this.dispatch('game:over', {
+        won: false,
+        stats: {
+          score: this.gameState.score,
+          moves: 20 - this.gameState.movesRemaining,
+          time: 0
+        }
+      });
+
       console.log('💀 Game Over - Out of moves!');
     }
 
@@ -430,6 +469,70 @@ export class PuzzleGame {
     console.log('\n========================================');
     console.log('✅ Demo completed successfully!');
     console.log('========================================\n');
+  }
+
+  // ============================================================================
+  // EVENT SYSTEM INTEGRATION
+  // ============================================================================
+
+  /**
+   * Register an event listener
+   */
+  on(event: string, callback: Function): void {
+    if (!this.eventListeners.has(event)) {
+      this.eventListeners.set(event, []);
+    }
+    this.eventListeners.get(event)!.push(callback);
+  }
+
+  /**
+   * Remove an event listener
+   */
+  off(event: string, callback: Function): void {
+    const listeners = this.eventListeners.get(event);
+    if (listeners) {
+      const index = listeners.indexOf(callback);
+      if (index > -1) {
+        listeners.splice(index, 1);
+      }
+    }
+  }
+
+  /**
+   * Dispatch an event
+   */
+  dispatch(event: string, data?: any): void {
+    const listeners = this.eventListeners.get(event);
+    if (listeners) {
+      listeners.forEach(callback => {
+        try {
+          callback(data);
+        } catch (error) {
+          console.error(`Error in event listener for ${event}:`, error);
+        }
+      });
+    }
+  }
+
+  /**
+   * Get current state (for GameEngineBridge)
+   */
+  getState(): any {
+    const grid = this.board.getGrid();
+    const scoreInfo = this.getScoreInfo();
+    const levelInfo = this.getLevelInfo();
+
+    return {
+      status: this.gameState.gameStatus,
+      score: scoreInfo.score,
+      level: levelInfo.currentLevel,
+      moves: levelInfo.movesRemaining,
+      board: {
+        grid: grid
+      },
+      combo: scoreInfo.currentCombo,
+      maxCombo: scoreInfo.maxCombo
+    };
   }
 
   /**

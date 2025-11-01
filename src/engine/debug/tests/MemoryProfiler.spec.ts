@@ -25,12 +25,14 @@ describe('MemoryProfiler', () => {
 		profiler.start();
 
 		// Mock performance.memory globally
-		if (!(performance as any).memory) {
-			Object.defineProperty(performance, 'memory', {
-				get: () => mockMemoryAPI
-			});
-		}
-		memorySpy = vi.spyOn(performance as any, 'memory', 'get').mockReturnValue(mockMemoryAPI);
+		Object.defineProperty(globalThis, 'performance', {
+			value: {
+				...globalThis.performance,
+				memory: mockMemoryAPI
+			},
+			writable: true
+		});
+		memorySpy = vi.spyOn(performance as any, 'memory', 'get').mockReturnValue(mockMemoryAPI as any);
 	});
 
 	afterEach(() => {

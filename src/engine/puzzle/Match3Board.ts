@@ -247,9 +247,9 @@ export class Match3Board {
    */
   applyGravity(blockedCells?: Position[]): void {
     for (let col = 0; col < this.dimensions.cols; col++) {
-      let writeIndex = this.dimensions.rows - 1;
+      let writeIndex = 0;
 
-      for (let row = this.dimensions.rows - 1; row >= 0; row--) {
+      for (let row = 0; row < this.dimensions.rows; row++) {
         const position = { row, col };
         const tile = this.getTileAt(position);
 
@@ -258,7 +258,7 @@ export class Match3Board {
             this.setTileAt({ row: writeIndex, col }, tile);
             this.setTileAt(position, null);
           }
-          writeIndex--;
+          writeIndex++;
         }
       }
     }
@@ -480,16 +480,16 @@ export class Match3Board {
       return specialTile;
     }
 
+    // Create rainbow for match >= 5 (check this BEFORE line tiles)
+    if (match.length >= 5) {
+      const specialTile = this.createTile('special', position, true, 'rainbow');
+      return specialTile;
+    }
+
     // Create line tile for straight matches >= 4
     if (match.length >= 4) {
       const specialType = match.direction === 'horizontal' ? 'lineHorizontal' : 'lineVertical';
       const specialTile = this.createTile(baseType, position, true, specialType);
-      return specialTile;
-    }
-
-    // Create rainbow for match >= 5
-    if (match.length >= 5) {
-      const specialTile = this.createTile('special', position, true, 'rainbow');
       return specialTile;
     }
 

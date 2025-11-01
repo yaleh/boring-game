@@ -15,6 +15,11 @@
   import MainMenu from '../ui/MainMenu.svelte';
   import PauseMenu from '../ui/PauseMenu.svelte';
   import GameOverScreen from '../ui/GameOverScreen.svelte';
+  import AchievementsMenu from '../ui/AchievementsMenu.svelte';
+  import LevelsMenu from '../ui/LevelsMenu.svelte';
+  import HighScoresMenu from '../ui/HighScoresMenu.svelte';
+  import TutorialMenu from '../ui/TutorialMenu.svelte';
+  import SettingsMenu from '../ui/SettingsMenu.svelte';
 
   // Props
   export let showDebug: boolean = false;
@@ -24,6 +29,11 @@
   let showMainMenu = true;
   let showPauseMenu = false;
   let showGameOver = false;
+  let showAchievements = false;
+  let showLevels = false;
+  let showHighScores = false;
+  let showTutorial = false;
+  let showSettings = false;
   let lastWonState: boolean = false;
 
   // Reactive variables
@@ -104,7 +114,76 @@
     dispatchEvent(event);
   }
 
-  onMount(() => {
+  function handleShowAchievements(): void {
+    showAchievements = true;
+    showMainMenu = false;
+  }
+
+  function handleShowLevels(): void {
+    showLevels = true;
+    showMainMenu = false;
+  }
+
+  function handleShowHighScores(): void {
+    showHighScores = true;
+    showMainMenu = false;
+  }
+
+  function handleShowTutorial(): void {
+    showTutorial = true;
+    showMainMenu = false;
+  }
+
+  function handleCloseMenus(): void {
+    showAchievements = false;
+    showLevels = false;
+    showHighScores = false;
+    showTutorial = false;
+    showSettings = false;
+    showMainMenu = true;
+  }
+
+  function handleLevelSelect(event: CustomEvent): void {
+    const levelId = event.detail.id;
+    console.log('Level selected:', levelId);
+    handleCloseMenus();
+    handleStartGame();
+  }
+
+  function handleTutorialStart(): void {
+    handleCloseMenus();
+    handleStartGame();
+  }
+
+  onMount(async () => {
+    // Import GameEngineBridge functions
+    const { selectTile, restartGame, resumeGame, getHint } = await import('@svelte-bridge/GameEngineBridge');
+
+    // Game event handlers
+    const handleTileClick = (event: Event) => {
+      const customEvent = event as CustomEvent;
+      console.log('Tile clicked:', customEvent.detail);
+      if (customEvent.detail && customEvent.detail.position) {
+        selectTile(customEvent.detail.position);
+      }
+    };
+
+    const handleGameStart = () => {
+      restartGame();
+    };
+
+    const handleGameResume = () => {
+      resumeGame();
+    };
+
+    const handleGameRestart = () => {
+      restartGame();
+    };
+
+    const handleGameHint = () => {
+      getHint();
+    };
+
     // Focus management for accessibility
     const handleKeydown = (e: KeyboardEvent) => {
       // ESC to pause (when playing)
@@ -114,8 +193,7 @@
 
       // 'H' for hint
       if (e.key.toLowerCase() === 'h' && status === 'playing') {
-        const event = new CustomEvent('game:hint', { bubbles: true });
-        dispatchEvent(event);
+        handleGameHint();
       }
 
       // 'R' for restart
@@ -124,7 +202,33 @@
       }
     };
 
+    // Add event listeners
+    window.addEventListener('tileclick', handleTileClick);
+    window.addEventListener('game:start', handleGameStart);
+    window.addEventListener('game:resume', handleGameResume);
+    window.addEventListener('game:restart', handleGameRestart);
+    window.addEventListener('game:hint', handleGameHint);
     window.addEventListener('keydown', handleKeydown);
+
+    // Listen for main menu events
+    window.addEventListener('showachievements', handleShowAchievements);
+    window.addEventListener('showlevels', handleShowLevels);
+    window.addEventListener('showhighscores', handleShowHighScores);
+    window.addEventListener('showtutorial', handleShowTutorial);
+
+    // Cleanup function
+    return () => {
+      window.removeEventListener('tileclick', handleTileClick);
+      window.removeEventListener('game:start', handleGameStart);
+      window.removeEventListener('game:resume', handleGameResume);
+      window.removeEventListener('game:restart', handleGameRestart);
+      window.removeEventListener('game:hint', handleGameHint);
+      window.removeEventListener('keydown', handleKeydown);
+      window.removeEventListener('showachievements', handleShowAchievements);
+      window.removeEventListener('showlevels', handleShowLevels);
+      window.removeEventListener('showhighscores', handleShowHighScores);
+      window.removeEventListener('showtutorial', handleShowTutorial);
+    };
   });
 </script>
 
@@ -135,7 +239,15 @@
 >
   <!-- Main Menu -->
   {#if showMainMenu}
-    <MainMenu on:startgame={handleStartGame} on:showsettings={handleShowSettings} on:showstats={handleShowStats} />
+    <MainMenu
+      on:startgame={handleStartGame}
+      on:showsettings={handleShowSettings}
+      on:showstats={handleShowStats}
+      on:showachievements={handleShowAchievements}
+      on:showlevels={handleShowLevels}
+      on:showhighscores={handleShowHighScores}
+      on:showtutorial={handleShowTutorial}
+    />
   {:else}
     <!-- Game HUD -->
     <header class="game-hud" data-testid="game-hud">
@@ -182,6 +294,36 @@
       on:nextlevel={handleNextLevel}
       on:restart={handleRestart}
       on:mainmenu={handleMainMenu}
+    />
+  {/if}
+
+  <!-- Achievements Menu Overlay -->
+  {#if showAchievements}
+    <AchievementsMenu
+      on:close={handleCloseMenus}
+    />
+  {/if}
+
+  <!-- Levels Menu Overlay -->
+  {#if showLevels}
+    <LevelsMenu
+      on:close={handleCloseMenus}
+      on:levelselect={handleLevelSelect}
+    />
+  {/if}
+
+  <!-- High Scores Menu Overlay -->
+  {#if showHighScores}
+    <HighScoresMenu
+      on:close={handleCloseMenus}
+    />
+  {/if}
+
+  <!-- Tutorial Menu Overlay -->
+  {#if showTutorial}
+    <TutorialMenu
+      on:close={handleCloseMenus}
+      on:startgame={handleTutorialStart}
     />
   {/if}
 
